@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy – Licence, Pharmacist, Stock and Price List</title>
+<meta name="description" content="Public disclosure of licence, pharmacist, weekly stock and price list as per UP FSDA order.">
+<style>
+  :root{
+    --ink:#14212b; --muted:#5b6b78; --line:#dfe6ea; --bg:#f4f7f8; --card:#fff;
+    --brand:#0c6b5a; --brand-dark:#084c40; --brand-soft:#e5f3ef;
+    --warn:#a15c00; --warn-soft:#fff4e0; --bad:#b42318; --bad-soft:#fdecea;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.45;font-size:16px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  header{background:var(--brand);color:#fff;padding:22px 0 20px}
+  header .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin:0 0 4px}
+  header h1{margin:0;font-size:26px;line-height:1.2}
+  header .addr{margin:6px 0 0;opacity:.92;font-size:15px}
+  header .contact{margin:6px 0 0;font-size:15px}
+  header .contact a{color:#fff}
+  .notice{background:var(--brand-dark);color:#d8efe9;font-size:13px;padding:9px 0}
+  main{padding:18px 0 32px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:10px}
+  h2 .num{background:var(--brand-soft);color:var(--brand);border-radius:999px;width:28px;height:28px;
+          display:inline-grid;place-items:center;font-size:14px;flex:none}
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+  .kv{margin:0;display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:0;border-top:1px solid var(--line)}
+  .kv dt,.kv dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+  .kv dt{color:var(--muted);font-size:14px;padding-right:12px}
+  .kv dd{font-weight:600;word-break:break-word}
+  .missing{color:var(--warn);background:var(--warn-soft);font-weight:500;font-size:13px;padding:2px 8px;border-radius:6px}
+  .pharmacist{display:flex;gap:16px;align-items:flex-start}
+  .photo{width:104px;height:128px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none;background:#eef2f4}
+  .photo-ph{width:104px;height:128px;border-radius:10px;border:1px dashed #b8c4cc;flex:none;display:grid;place-items:center;
+            color:var(--muted);font-size:12px;text-align:center;padding:8px;background:#f8fafb}
+  .pharmacist .kv{flex:1;grid-template-columns:1fr}
+  .pharmacist .kv dt{padding-bottom:0;border-bottom:0}
+  .pharmacist .kv dd{padding-top:2px}
+  .stock-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .updated{font-size:14px;color:var(--muted)}
+  .updated b{color:var(--ink)}
+  .search{width:100%;max-width:380px;padding:11px 14px;font-size:16px;border:1px solid #c5d0d6;border-radius:10px;background:#fff}
+  .search:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .count{font-size:13px;color:var(--muted);margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f4f5;font-size:13px;color:#33444f;font-weight:600;position:sticky;top:0}
+  td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tr.oos td{color:#7b8790}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .pill.ok{background:var(--brand-soft);color:var(--brand)}
+  .pill.out{background:var(--bad-soft);color:var(--bad)}
+  .generic{color:var(--muted);font-size:14px}
+  .status{padding:16px;border-radius:10px;background:#f8fafb;color:var(--muted);text-align:center}
+  .status.err{background:var(--bad-soft);color:var(--bad)}
+  .terms{font-size:14px;color:var(--muted);margin:14px 0 0;padding-left:18px}
+  .terms li{margin:4px 0}
+  footer{font-size:13px;color:var(--muted);padding:0 0 32px}
+  footer p{margin:6px 0}
+  /* Phone layout: each medicine becomes a card */
+  @media(max-width:720px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+    td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+    td::before{content:attr(data-label);color:var(--muted);font-size:13px;text-align:left;flex:none}
+    td.brand{display:block;text-align:left;font-size:17px;font-weight:700;padding-bottom:4px}
+    td.brand::before{content:none}
+    td.num{text-align:right}
+  }
+  @media print{
+    body{background:#fff} header,.notice{color:#000;background:#fff} .search{display:none}
+    section{break-inside:avoid;border-color:#999}
+  }
+</style>
+</head>
+<body>
+
+<script>
+/* =====================================================================
+   EDIT THESE DETAILS — copy them exactly as printed on your drug licence.
+   Anything left as "" shows as "Not yet added" on the website.
+   ===================================================================== */
+const CONFIG = {
+  pharmacyName:     "Shri Paramhansh Pharmacy",
+  licenceNumbers:   "RLF20UP2026007224 (Form 20, issued 27-Mar-2026)",
+  licenceHolder:    "Mrs. Neelam Misra (Proprietor)",
+  premisesAddress:  "Ground Floor, Campus of Adarsh Chikitsalaya, near Jhanjhari Block, Faizabad Bypass, Belsar Road, Village Pure Shiva Bakhtawar, Post Budhai Purwa, Tehsil & District Gonda, Uttar Pradesh – 271001",
+  phone:            "",   // optional, e.g. "+91 98XXXXXXXX"
+  openingHours:     "",   // optional, e.g. "8:00 AM – 9:00 PM, all days"
+
+  pharmacistName:   "Mrs. Neelam Misra, D.Pharma",
+  pharmacistRegNo:  "",   // UP State Pharmacy Council registration no.
+  pharmacistPhoto:  "pharmacist.jpg",   // upload a photo with this file name
+
+  // Paste the "Publish to web" CSV link of your Google Sheet here.
+  // Leave "" to use the stock.csv file in this folder instead.
+  sheetCsvUrl:      ""
+};
+</script>
+
+<header>
+  <div class="wrap">
+    <p class="tag">Licensed retail pharmacy · Public disclosure</p>
+    <h1 id="h-name"></h1>
+    <p class="addr" id="h-addr"></p>
+    <p class="contact" id="h-contact"></p>
+  </div>
+</header>
+<div class="notice"><div class="wrap">
+  Information displayed as per UP Food Safety &amp; Drug Administration Order No. FSDA/RK/2026-27/838 dated 01.10.2026.
+</div></div>
+
+<main class="wrap">
+  <div class="grid2">
+    <section aria-labelledby="s1">
+      <h2 id="s1"><span class="num">1</span>Licence details</h2>
+      <dl class="kv">
+        <dt>Pharmacy name</dt><dd id="f-name"></dd>
+        <dt>Drug licence no.</dt><dd id="f-lic"></dd>
+        <dt>Licence holder</dt><dd id="f-holder"></dd>
+        <dt>Licensed premises</dt><dd id="f-addr"></dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="s2">
+      <h2 id="s2"><span class="num">2</span>Registered pharmacist</h2>
+      <div class="pharmacist">
+        <div id="photo-slot"></div>
+        <dl class="kv">
+          <dt>Name</dt><dd id="f-ph-name"></dd>
+          <dt>Registration no.</dt><dd id="f-ph-reg"></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3"><span class="num">3</span>Medicines: stock and price list</h2>
+    <div class="stock-head">
+      <div class="updated" id="updated">Loading stock list…</div>
+      <input class="search" id="q" type="search" placeholder="Search brand, generic name or company" autocomplete="off" aria-label="Search medicines">
+    </div>
+    <p class="count" id="count"></p>
+    <div id="table-slot"><div class="status">Loading stock list…</div></div>
+    <ul class="terms">
+      <li><b>PTR (Price to Retail)</b>: the rate at which this pharmacy buys the medicine from the manufacturer or marketer.</li>
+      <li><b>PTC (Price to Consumer)</b>: the price this pharmacy charges the patient.</li>
+      <li>Prices are per pack as listed. Ask at the counter if a medicine you need is not listed.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Ceiling prices of scheduled medicines can be checked on the NPPA “Pharma Sahi Daam” app or at nppa.gov.in.</p>
+  <p id="foot-name"></p>
+</footer>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const MISSING = '<span class="missing">Not yet added</span>';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const val = s => (s && String(s).trim()) ? esc(String(s).trim()) : MISSING;
+
+  // ---- Static details ----
+  document.title = (CONFIG.pharmacyName || 'Pharmacy') + ' – Licence, Pharmacist, Stock & Prices';
+  $('h-name').textContent = CONFIG.pharmacyName || 'Pharmacy';
+  $('h-addr').textContent = CONFIG.premisesAddress || '';
+  const contact = [];
+  if (CONFIG.phone) contact.push('Phone: <a href="tel:' + esc(CONFIG.phone.replace(/\s/g,'')) + '">' + esc(CONFIG.phone) + '</a>');
+  if (CONFIG.openingHours) contact.push('Open: ' + esc(CONFIG.openingHours));
+  $('h-contact').innerHTML = contact.join(' · ');
+  $('f-name').innerHTML = val(CONFIG.pharmacyName);
+  $('f-lic').innerHTML = val(CONFIG.licenceNumbers);
+  $('f-holder').innerHTML = val(CONFIG.licenceHolder);
+  $('f-addr').innerHTML = val(CONFIG.premisesAddress);
+  $('f-ph-name').innerHTML = val(CONFIG.pharmacistName);
+  $('f-ph-reg').innerHTML = val(CONFIG.pharmacistRegNo);
+  $('foot-name').textContent = '© ' + new Date().getFullYear() + ' ' + (CONFIG.pharmacyName || '');
+
+  const slot = $('photo-slot');
+  const ph = () => { slot.innerHTML = '<div class="photo-ph">Pharmacist photo not yet added</div>'; };
+  if (CONFIG.pharmacistPhoto) {
+    const img = new Image();
+    img.className = 'photo';
+    img.alt = 'Photo of the registered pharmacist';
+    img.onload = () => { slot.innerHTML = ''; slot.appendChild(img); };
+    img.onerror = ph;
+    img.src = CONFIG.pharmacistPhoto + '?v=' + Date.now();
+    ph();
+  } else ph();
+
+  // ---- CSV parsing (handles quotes, commas inside quotes, CRLF) ----
+  function parseCSV(text){
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (let i = 0; i < text.length; i++){
+      const c = text[i];
+      if (q){
+        if (c === '"'){ if (text[i+1] === '"'){ cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ','){ row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r'){
+        if (c === '\r' && text[i+1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length){ row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(x => x.trim()));
+  }
+
+  const FIELDS = {
+    manufacturer: /manufact|company|marketer/i,
+    brand:        /brand/i,
+    generic:      /generic|salt|composition/i,
+    pack:         /pack|strength|form/i,
+    ptr:          /ptr|price to retail|purchase/i,
+    ptc:          /ptc|price to consumer|selling|sale price/i,
+    stock:        /stock|qty|quantity/i
+  };
+
+  function toTable(rows){
+    let updated = '', hi = -1;
+    for (let i = 0; i < rows.length; i++){
+      const first = (rows[i][0] || '').toLowerCase();
+      if (/updated|stock as on/.test(first) && !updated) updated = rows[i].slice(1).find(x => x) || '';
+      if (rows[i].some(c => /manufact/i.test(c)) && rows[i].some(c => /brand/i.test(c))){ hi = i; break; }
+    }
+    if (hi < 0) throw new Error('Header row with "Manufacturer" and "Brand" columns not found.');
+    const head = rows[hi], idx = {};
+    for (const [k, re] of Object.entries(FIELDS)){
+      idx[k] = head.findIndex((h, j) => re.test(h) && !Object.values(idx).includes(j));
+    }
+    const items = rows.slice(hi + 1)
+      .filter(r => r.some(x => x))
+      .map(r => { const o = {}; for (const k in idx) o[k] = idx[k] >= 0 ? (r[idx[k]] || '') : ''; return o; })
+      .filter(o => o.brand || o.generic);
+    items.sort((a, b) => a.brand.localeCompare(b.brand, 'en', {sensitivity:'base'}));
+    return { updated, items, hasPack: idx.pack >= 0, hasStock: idx.stock >= 0 };
+  }
+
+  const money = v => {
+    const n = parseFloat(String(v).replace(/[₹,\s]|rs\.?/gi, ''));
+    return isNaN(n) ? (v ? esc(v) : '–') : '₹' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  };
+  const stockCell = v => {
+    const s = String(v).trim();
+    if (s === '') return '–';
+    const n = parseFloat(s);
+    if (!isNaN(n)) return n > 0 ? '<span class="pill ok">' + esc(s) + ' in stock</span>' : '<span class="pill out">Out of stock</span>';
+    if (/^(no|out|nil|0)/i.test(s)) return '<span class="pill out">Out of stock</span>';
+    return '<span class="pill ok">' + esc(s) + '</span>';
+  };
+  const isOut = v => { const n = parseFloat(v); return (!isNaN(n) && n <= 0) || /^(no|out|nil)/i.test(String(v).trim()); };
+
+  let DATA = null;
+  function render(){
+    const q = $('q').value.trim().toLowerCase();
+    const list = !q ? DATA.items : DATA.items.filter(o =>
+      [o.brand, o.generic, o.manufacturer].join(' ').toLowerCase().includes(q));
+    $('count').textContent = q
+      ? list.length + ' of ' + DATA.items.length + ' medicines match “' + $('q').value.trim() + '”'
+      : DATA.items.length + ' medicines listed';
+    if (!list.length){
+      $('table-slot').innerHTML = '<div class="status">No medicine matches your search. Please ask at the counter.</div>';
+      return;
+    }
+    const cols = ['Manufacturer name','Brand name','Generic drug name']
+      .concat(DATA.hasPack ? ['Pack / strength'] : [])
+      .concat(['PTR (₹)','PTC (₹)'])
+      .concat(DATA.hasStock ? ['Stock'] : []);
+    let h = '<table><thead><tr>' + cols.map(c =>
+      '<th' + (/PT|Stock/.test(c) ? ' class="num"' : '') + ' scope="col">' + c + '</th>').join('') + '</tr></thead><tbody>';
+    for (const o of list){
+      h += '<tr' + (DATA.hasStock && isOut(o.stock) ? ' class="oos"' : '') + '>'
+        + '<td data-label="Manufacturer">' + (esc(o.manufacturer) || '–') + '</td>'
+        + '<td class="brand" data-label="Brand">' + (esc(o.brand) || '–') + '</td>'
+        + '<td class="generic" data-label="Generic">' + (esc(o.generic) || '–') + '</td>'
+        + (DATA.hasPack ? '<td data-label="Pack">' + (esc(o.pack) || '–') + '</td>' : '')
+        + '<td class="num" data-label="PTR (purchase rate)">' + money(o.ptr) + '</td>'
+        + '<td class="num" data-label="PTC (your price)"><b>' + money(o.ptc) + '</b></td>'
+        + (DATA.hasStock ? '<td class="num" data-label="Stock">' + stockCell(o.stock) + '</td>' : '')
+        + '</tr>';
+    }
+    $('table-slot').innerHTML = h + '</tbody></table>';
+  }
+
+  const url = CONFIG.sheetCsvUrl && CONFIG.sheetCsvUrl.trim()
+    ? CONFIG.sheetCsvUrl.trim()
+    : 'stock.csv?v=' + Date.now();
+
+  fetch(url, {cache:'no-store'})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => {
+      if (/^\s*</.test(t)) throw new Error('The link did not return CSV. Use “Publish to web” → CSV.');
+      DATA = toTable(parseCSV(t));
+      $('updated').innerHTML = DATA.updated
+        ? 'Stock as on <b>' + esc(DATA.updated) + '</b>'
+        : 'Stock date not given';
+      $('q').addEventListener('input', render);
+      render();
+    })
+    .catch(e => {
+      $('updated').textContent = '';
+      $('table-slot').innerHTML = '<div class="status err">The stock list could not be loaded right now. Please ask at the counter.<br><small>' + esc(e.message) + '</small></div>';
+    });
+})();
+</script>
+</body>
+</html>
